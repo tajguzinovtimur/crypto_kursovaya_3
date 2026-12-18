@@ -1,0 +1,62 @@
+using System.Security.Cryptography;
+
+namespace CryptoCourseProject.Crypto.Primitives;
+
+public static class Padding
+{
+    public static byte[] Add(ReadOnlySpan<byte> data, int blockSize, PaddingKind kind)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(blockSize, 0);
+        var count = blockSize - data.Length % blockSize;
+        if (kind == PaddingKind.Zeros && count == blockSize)
+            count = 0;
+
+        var result = new byte[data.Length + count];
+        data.CopyTo(result);
+        if (count == 0)
+            return result;
+
+        switch (kind)
+        {
+            case PaddingKind.Zeros:
+                break;
+            case PaddingKind.AnsiX923:
+                result[^1] = (byte)count;
+                break;
+            case PaddingKind.Pkcs7:
+                result.AsSpan(data.Length).Fill((byte)count);
+                break;
+            case PaddingKind.Iso10126:
+                RandomNumberGenerator.Fill(result.AsSpan(data.Length, count - 1));
+                result[^1] = (byte)count;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
+        return result;
+    }
+
+    public static byte[] Remove(ReadOnlySpan<byte> data, int blockSize, PaddingKind kind)
+    {
+        if (data.Length == 0 || data.Length % blockSize != 0)
+            throw new CryptographicException("Размер данных не кратен размеру блока.");
+        if (kind == PaddingKind.Zeros)
+            return data.ToArray();
+
+        var count = data[^1];
+        if (count is 0 or > 255 || count > data.Length || count > blockSize)
+            throw new CryptographicException("Некорректная набивка.");
+
+        if (kind is PaddingKind.Pkcs7 or PaddingKind.AnsiX923)
+        {
+            var suffix = data[^count..];
+            if (kind == PaddingKind.Pkcs7 && suffix.Any(value => value != count))
+                throw new CryptographicException("Некорректная PKCS7-набивка.");
+            if (kind == PaddingKind.AnsiX923 && suffix[..^1].Any(value => value != 0))
+                throw new CryptographicException("Некорректная ANSI X9.23-набивка.");
+        }
+
+        return data[..^count].ToArray();
+    }
+}

@@ -1,0 +1,17 @@
+namespace CryptoCourseProject.Application;
+
+public sealed class ConsoleApplication
+{
+    public Task RunAsync(string[] args)
+    {
+        Console.WriteLine("Курсовой проект по основам криптографии, вариант В3");
+        Console.WriteLine("Каркас проекта создан. Реализация алгоритмов будет добавляться по модулям.");
+        Console.WriteLine();
+        Console.WriteLine("Требуемые модули:");
+        Console.WriteLine("  1. DES / TripleDES / DEAL");
+        Console.WriteLine("  2. RSA / генерация ключей / атака Винера");
+        Console.WriteLine("  3. Rijndael");
+        Console.WriteLine("  4. Диффи—Хеллман");
+        return Task.CompletedTask;
+    }
+}
