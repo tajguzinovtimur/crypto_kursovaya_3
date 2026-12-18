@@ -17,6 +17,8 @@ public sealed class ConsoleApplication
         RsaSelfTest.Run();
         Console.WriteLine();
         Console.WriteLine("Проверка RSA и атаки Винера: OK");
+        DiffieHellmanSelfTest.Run();
+        Console.WriteLine("Проверка Диффи—Хеллмана: OK");
         return Task.CompletedTask;
     }
 }
