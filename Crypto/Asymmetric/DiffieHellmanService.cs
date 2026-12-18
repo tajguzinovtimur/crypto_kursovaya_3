@@ -21,14 +21,14 @@ public sealed class DiffieHellmanService
 
     public DiffieHellmanKeyExchange CreateKeyExchange(DiffieHellmanParameters parameters)
     {
-        var privateKey = RandomBelow(parameters.Prime - 2) + 2;
+        var privateKey = RandomBelow(parameters.Prime - 3) + 2;
         var publicKey = BigInteger.ModPow(parameters.Generator, privateKey, parameters.Prime);
         return new DiffieHellmanKeyExchange(parameters, privateKey, publicKey);
     }
 
     public BigInteger DeriveSharedSecret(DiffieHellmanKeyExchange own, BigInteger otherPublicKey)
     {
-        if (otherPublicKey <= 1 || otherPublicKey >= own.Parameters.Prime - 1)
+        if (otherPublicKey <= 1 || otherPublicKey >= own.Parameters.Prime)
             throw new ArgumentOutOfRangeException(nameof(otherPublicKey));
         return BigInteger.ModPow(otherPublicKey, own.PrivateKey, own.Parameters.Prime);
     }

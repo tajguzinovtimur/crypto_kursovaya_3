@@ -19,6 +19,8 @@ public sealed class ConsoleApplication
         Console.WriteLine("Проверка RSA и атаки Винера: OK");
         DiffieHellmanSelfTest.Run();
         Console.WriteLine("Проверка Диффи—Хеллмана: OK");
+        DesSelfTest.Run();
+        Console.WriteLine("Проверка DES: OK");
         return Task.CompletedTask;
     }
 }
