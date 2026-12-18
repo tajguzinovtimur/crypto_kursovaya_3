@@ -51,10 +51,23 @@ public static class Padding
         if (kind is PaddingKind.Pkcs7 or PaddingKind.AnsiX923)
         {
             var suffix = data[^count..];
-            if (kind == PaddingKind.Pkcs7 && suffix.Any(value => value != count))
-                throw new CryptographicException("Некорректная PKCS7-набивка.");
-            if (kind == PaddingKind.AnsiX923 && suffix[..^1].Any(value => value != 0))
-                throw new CryptographicException("Некорректная ANSI X9.23-набивка.");
+            var hasInvalidByte = false;
+            for (var i = 0; i < suffix.Length; i++)
+            {
+                var expected = count;
+                if (kind == PaddingKind.Pkcs7 && suffix[i] != expected)
+                {
+                    hasInvalidByte = true;
+                    break;
+                }
+                if (kind == PaddingKind.AnsiX923 && i < suffix.Length - 1 && suffix[i] != 0)
+                {
+                    hasInvalidByte = true;
+                    break;
+                }
+            }
+            if (hasInvalidByte)
+                throw new CryptographicException($"Некорректная {kind}-набивка.");
         }
 
         return data[..^count].ToArray();

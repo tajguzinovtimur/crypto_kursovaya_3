@@ -1,3 +1,5 @@
+using CryptoCourseProject.Tests;
+
 namespace CryptoCourseProject.Application;
 
 public sealed class ConsoleApplication
@@ -12,6 +14,9 @@ public sealed class ConsoleApplication
         Console.WriteLine("  2. RSA / генерация ключей / атака Винера");
         Console.WriteLine("  3. Rijndael");
         Console.WriteLine("  4. Диффи—Хеллман");
+        RsaSelfTest.Run();
+        Console.WriteLine();
+        Console.WriteLine("Проверка RSA и атаки Винера: OK");
         return Task.CompletedTask;
     }
 }
