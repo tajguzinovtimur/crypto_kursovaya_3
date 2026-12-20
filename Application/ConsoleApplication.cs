@@ -23,6 +23,8 @@ public sealed class ConsoleApplication
         Console.WriteLine("Проверка DES: OK");
         TripleDesSelfTest.Run();
         Console.WriteLine("Проверка TripleDES: OK");
+        DealSelfTest.Run();
+        Console.WriteLine("Проверка DEAL: OK");
         return Task.CompletedTask;
     }
 }
