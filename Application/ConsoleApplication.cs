@@ -6,6 +6,12 @@ public sealed class ConsoleApplication
 {
     public async Task RunAsync(string[] args)
     {
+        if (args.Contains("--help", StringComparer.OrdinalIgnoreCase) || args.Contains("-h", StringComparer.OrdinalIgnoreCase))
+        {
+            PrintHelp();
+            return;
+        }
+
         Console.WriteLine("Курсовой проект по основам криптографии, вариант В3");
         Console.WriteLine("Реализация криптографических алгоритмов и проверок.");
         Console.WriteLine();
@@ -33,6 +39,18 @@ public sealed class ConsoleApplication
         Console.WriteLine("Проверка режимов и набивок: OK");
         await FileCipherSelfTest.RunAsync();
         Console.WriteLine("Проверка файлового шифрования: OK");
-        
+    }
+
+    private static void PrintHelp()
+    {
+        Console.WriteLine("Курсовой проект по основам криптографии, вариант В3");
+        Console.WriteLine();
+        Console.WriteLine("Использование:");
+        Console.WriteLine("  dotnet run                 запустить все самопроверки");
+        Console.WriteLine("  dotnet run -- --self-test  запустить все самопроверки");
+        Console.WriteLine("  dotnet run -- --help       показать эту справку");
+        Console.WriteLine();
+        Console.WriteLine("Реализованные модули: DES, TripleDES, DEAL, RSA, Rijndael, Диффи—Хеллман,");
+        Console.WriteLine("режимы ECB/CBC/PCBC/CFB/OFB/CTR/Random Delta и файловое шифрование.");
     }
 }
