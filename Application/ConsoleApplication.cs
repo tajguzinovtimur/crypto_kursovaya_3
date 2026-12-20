@@ -25,6 +25,8 @@ public sealed class ConsoleApplication
         Console.WriteLine("Проверка TripleDES: OK");
         DealSelfTest.Run();
         Console.WriteLine("Проверка DEAL: OK");
+        RijndaelFieldSelfTest.Run();
+        Console.WriteLine("Проверка поля Галуа Rijndael: OK");
         return Task.CompletedTask;
     }
 }
