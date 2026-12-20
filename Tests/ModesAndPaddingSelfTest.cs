@@ -20,7 +20,8 @@ public static class ModesAndPaddingSelfTest
             CipherModeKind.Pcbc,
             CipherModeKind.Cfb,
             CipherModeKind.Ofb,
-            CipherModeKind.Ctr
+            CipherModeKind.Ctr,
+            CipherModeKind.RandomDelta
         })
         {
             var encrypted = processor.Encrypt(plainText, iv, mode);

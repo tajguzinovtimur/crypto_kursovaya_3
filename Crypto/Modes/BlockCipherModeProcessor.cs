@@ -1,4 +1,5 @@
 using CryptoCourseProject.Crypto.Primitives;
+using System.Security.Cryptography;
 
 namespace CryptoCourseProject.Crypto.Modes;
 
@@ -22,7 +23,7 @@ public sealed class BlockCipherModeProcessor
             CipherModeKind.Cfb => ProcessCfb(data, iv, encrypt: true),
             CipherModeKind.Ofb => ProcessOfb(data, iv),
             CipherModeKind.Ctr => ProcessCtr(data, iv),
-            CipherModeKind.RandomDelta => ProcessCtr(data, iv),
+            CipherModeKind.RandomDelta => ProcessRandomDelta(data, iv, encrypt: true),
             _ => throw new ArgumentOutOfRangeException(nameof(mode))
         };
     }
@@ -38,7 +39,7 @@ public sealed class BlockCipherModeProcessor
             CipherModeKind.Cfb => ProcessCfb(data, iv, encrypt: false),
             CipherModeKind.Ofb => ProcessOfb(data, iv),
             CipherModeKind.Ctr => ProcessCtr(data, iv),
-            CipherModeKind.RandomDelta => ProcessCtr(data, iv),
+            CipherModeKind.RandomDelta => ProcessRandomDelta(data, iv, encrypt: false),
             _ => throw new ArgumentOutOfRangeException(nameof(mode))
         };
     }
@@ -154,6 +155,34 @@ public sealed class BlockCipherModeProcessor
         return output;
     }
 
+    private byte[] ProcessRandomDelta(ReadOnlySpan<byte> data, ReadOnlySpan<byte> iv, bool encrypt)
+    {
+        EnsureAligned(data);
+        var output = new byte[data.Length];
+        var counter = iv.ToArray();
+        var delta = SHA256.HashData(iv)[.._cipher.BlockSize];
+        if (delta.All(value => value == 0))
+            delta[^1] = 1;
+
+        Span<byte> block = stackalloc byte[64];
+        for (var offset = 0; offset < data.Length; offset += _cipher.BlockSize)
+        {
+            var current = data.Slice(offset, _cipher.BlockSize);
+            if (encrypt)
+            {
+                Xor(current, counter, block[.._cipher.BlockSize]);
+                _cipher.EncryptBlock(block[.._cipher.BlockSize], output.AsSpan(offset, _cipher.BlockSize));
+            }
+            else
+            {
+                _cipher.DecryptBlock(current, block[.._cipher.BlockSize]);
+                Xor(block[.._cipher.BlockSize], counter, output.AsSpan(offset, _cipher.BlockSize));
+            }
+            AddCounter(counter, delta);
+        }
+        return output;
+    }
+
     private void ProcessBlock(ReadOnlySpan<byte> input, Span<byte> output, bool encrypt)
     {
         if (encrypt) _cipher.EncryptBlock(input[.._cipher.BlockSize], output[.._cipher.BlockSize]);
@@ -181,5 +210,16 @@ public sealed class BlockCipherModeProcessor
     {
         for (var i = counter.Length - 1; i >= 0; i--)
             if (++counter[i] != 0) break;
+    }
+
+    private static void AddCounter(Span<byte> counter, ReadOnlySpan<byte> delta)
+    {
+        var carry = 0;
+        for (var i = counter.Length - 1; i >= 0; i--)
+        {
+            var value = counter[i] + delta[i] + carry;
+            counter[i] = (byte)value;
+            carry = value >> 8;
+        }
     }
 }
