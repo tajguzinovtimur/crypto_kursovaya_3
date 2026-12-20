@@ -20,5 +20,12 @@ public static class RsaSelfTest
         var weakPublicExponent = new BigInteger(66946811);
         if (!service.TryRecoverPrivateExponentByWiener(weakModulus, weakPublicExponent, out var recovered) || recovered != 3)
             throw new InvalidOperationException("Тест RSA: атака Винера не восстановила малую закрытую экспоненту.");
+
+        var protectedKey = service.GenerateKeyPair(512);
+        if (service.TryRecoverPrivateExponentByWiener(
+                protectedKey.Modulus,
+                protectedKey.PublicExponent,
+                out _))
+            throw new InvalidOperationException("Тест RSA: сгенерированный ключ уязвим для атаки Винера.");
     }
 }

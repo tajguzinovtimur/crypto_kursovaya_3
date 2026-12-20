@@ -24,6 +24,9 @@ public sealed class RsaService
             var e = new BigInteger(65537);
             if (BigInteger.GreatestCommonDivisor(e, phi) != 1) continue;
             var d = ModInverse(e, phi);
+            // Не принимаем ключ, если закрытая экспонента попадает в область,
+            // где её можно восстановить классической атакой Винера.
+            if (TryRecoverPrivateExponentByWiener(n, e, out _)) continue;
             return new RsaKeyPair(n, e, d);
         }
     }
