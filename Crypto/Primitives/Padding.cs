@@ -42,7 +42,12 @@ public static class Padding
         if (data.Length == 0 || data.Length % blockSize != 0)
             throw new CryptographicException("Размер данных не кратен размеру блока.");
         if (kind == PaddingKind.Zeros)
-            return data.ToArray();
+        {
+            var length = data.Length;
+            while (length > 0 && data[length - 1] == 0)
+                length--;
+            return data[..length].ToArray();
+        }
 
         var count = data[^1];
         if (count is 0 or > 255 || count > data.Length || count > blockSize)

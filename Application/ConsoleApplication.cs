@@ -29,6 +29,8 @@ public sealed class ConsoleApplication
         Console.WriteLine("Проверка поля Галуа Rijndael: OK");
         RijndaelCipherSelfTest.Run();
         Console.WriteLine("Проверка Rijndael 128/192/256: OK");
+        ModesAndPaddingSelfTest.Run();
+        Console.WriteLine("Проверка режимов и набивок: OK");
         return Task.CompletedTask;
     }
 }
