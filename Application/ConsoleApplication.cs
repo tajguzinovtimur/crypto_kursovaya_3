@@ -21,6 +21,8 @@ public sealed class ConsoleApplication
         Console.WriteLine("Проверка Диффи—Хеллмана: OK");
         DesSelfTest.Run();
         Console.WriteLine("Проверка DES: OK");
+        TripleDesSelfTest.Run();
+        Console.WriteLine("Проверка TripleDES: OK");
         return Task.CompletedTask;
     }
 }
