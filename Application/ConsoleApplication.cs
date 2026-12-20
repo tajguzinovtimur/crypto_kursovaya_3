@@ -4,10 +4,10 @@ namespace CryptoCourseProject.Application;
 
 public sealed class ConsoleApplication
 {
-    public Task RunAsync(string[] args)
+    public async Task RunAsync(string[] args)
     {
         Console.WriteLine("Курсовой проект по основам криптографии, вариант В3");
-        Console.WriteLine("Каркас проекта создан. Реализация алгоритмов будет добавляться по модулям.");
+        Console.WriteLine("Реализация криптографических алгоритмов и проверок.");
         Console.WriteLine();
         Console.WriteLine("Требуемые модули:");
         Console.WriteLine("  1. DES / TripleDES / DEAL");
@@ -31,6 +31,8 @@ public sealed class ConsoleApplication
         Console.WriteLine("Проверка Rijndael 128/192/256: OK");
         ModesAndPaddingSelfTest.Run();
         Console.WriteLine("Проверка режимов и набивок: OK");
-        return Task.CompletedTask;
+        await FileCipherSelfTest.RunAsync();
+        Console.WriteLine("Проверка файлового шифрования: OK");
+        
     }
 }
