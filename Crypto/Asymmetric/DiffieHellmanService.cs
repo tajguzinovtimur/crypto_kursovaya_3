@@ -33,6 +33,18 @@ public sealed class DiffieHellmanService
         return BigInteger.ModPow(otherPublicKey, own.PrivateKey, own.Parameters.Prime);
     }
 
+    public byte[] DeriveSymmetricKey(BigInteger sharedSecret, int keyLengthBytes = 16)
+    {
+        if (sharedSecret <= 0)
+            throw new ArgumentOutOfRangeException(nameof(sharedSecret));
+        if (keyLengthBytes is not (16 or 24 or 32))
+            throw new ArgumentOutOfRangeException(nameof(keyLengthBytes), "Длина ключа должна быть 16, 24 или 32 байта.");
+
+        var secretBytes = sharedSecret.ToByteArray(isUnsigned: true, isBigEndian: true);
+        var digest = SHA256.HashData(secretBytes);
+        return digest[..keyLengthBytes];
+    }
+
     private static BigInteger GenerateSafePrime(int bits)
     {
         while (true)
